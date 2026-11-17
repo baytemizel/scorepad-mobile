@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
+import { useKeepAwake } from 'expo-keep-awake';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -32,6 +33,9 @@ import { getEngine, matchHeadlineScore } from '@/sports';
 import { MatchState, TeamSide } from '@/types';
 
 export default function ScoreScreen() {
+  // Keep the display on for as long as the score screen is open, so the device
+  // doesn't auto-lock mid-match. Released automatically when the screen unmounts.
+  useKeepAwake();
   const theme = useTheme();
   const { t } = useTranslation();
   const { isLandscape, rotate } = useScoreOrientation();
