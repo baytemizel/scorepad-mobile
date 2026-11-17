@@ -11,25 +11,35 @@ import { useAuthStore } from '@/store/authStore';
 import { useSettingsStore } from '@/store/settingsStore';
 import Constants from 'expo-constants';
 
-const env = Constants.expoConfig?.extra ?? {};
+type AdmobExtra = {
+  bannerAndroid?: string;
+  interstitialAndroid?: string;
+  bannerIos?: string;
+  interstitialIos?: string;
+};
 
-const isDev = __DEV__;
+const admob: AdmobExtra = Constants.expoConfig?.extra?.admob ?? {};
 
-export const adUnitIds = {
-  banner: isDev
-    ? TestIds.BANNER
-    : Platform.select({
-        ios: process.env.ADMOB_BANNER_IOS ?? TestIds.BANNER,
-        android: process.env.ADMOB_BANNER_ANDROID ?? TestIds.BANNER,
-        default: TestIds.BANNER,
-      })!,
-  interstitial: isDev
-    ? TestIds.INTERSTITIAL
-    : Platform.select({
-        ios: process.env.ADMOB_INTERSTITIAL_IOS ?? TestIds.INTERSTITIAL,
-        android: process.env.ADMOB_INTERSTITIAL_ANDROID ?? TestIds.INTERSTITIAL,
-        default: TestIds.INTERSTITIAL,
-      })!,
+// Google's public sample publisher. Its units always serve "Test Ad" creatives.
+const GOOGLE_TEST_PUBLISHER = 'ca-app-pub-3940256099942544';
+
+/**
+ * Production: only a real ad unit ID is accepted. A missing ID or one of
+ * Google's sample IDs resolves to null, which disables that ad format — a
+ * release build never falls back to test ads.
+ * Development: always Google's test units, so we never request real ads while
+ * developing (AdMob policy).
+ */
+function resolveUnitId(ios: string | undefined, android: string | undefined, testId: string): string | null {
+  if (__DEV__) return testId;
+  const id = Platform.select({ ios, android, default: undefined });
+  if (!id || id.startsWith(GOOGLE_TEST_PUBLISHER)) return null;
+  return id;
+}
+
+export const adUnitIds: { banner: string | null; interstitial: string | null } = {
+  banner: resolveUnitId(admob.bannerIos, admob.bannerAndroid, TestIds.BANNER),
+  interstitial: resolveUnitId(admob.interstitialIos, admob.interstitialAndroid, TestIds.INTERSTITIAL),
 };
 
 let initialized = false;
@@ -65,9 +75,11 @@ class InterstitialController {
   private loading = false;
 
   load(): void {
+    const unitId = adUnitIds.interstitial;
+    if (!unitId || !shouldShowAds()) return;
     if (this.loading || this.ad?.loaded) return;
     this.loading = true;
-    this.ad = InterstitialAd.createForAdRequest(adUnitIds.interstitial, {
+    this.ad = InterstitialAd.createForAdRequest(unitId, {
       requestNonPersonalizedAdsOnly:
         !useSettingsStore.getState().hasGrantedTrackingTransparency,
     });

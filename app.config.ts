@@ -119,7 +119,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       'react-native-google-mobile-ads',
       {
         androidAppId: process.env.ADMOB_ANDROID_APP_ID ?? 'ca-app-pub-6243163976423366~2881851180',
-        iosAppId: process.env.ADMOB_IOS_APP_ID ?? 'ca-app-pub-3940256099942544~1458002511',
+        iosAppId: process.env.ADMOB_IOS_APP_ID || 'ca-app-pub-6243163976423366~8785106446',
         userTrackingUsageDescription:
           'This identifier will be used to deliver personalized ads to you.',
         skAdNetworkItems: [
@@ -171,6 +171,19 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     firebaseGoogleWebClientId: process.env.FIREBASE_GOOGLE_WEB_CLIENT_ID ?? '',
     revenueCatIosKey: process.env.REVENUECAT_IOS_API_KEY ?? '',
     revenueCatAndroidKey: process.env.REVENUECAT_ANDROID_API_KEY ?? '',
+    // AdMob ad unit IDs. App code can't read non-EXPO_PUBLIC_ env vars at
+    // runtime, so they travel through `extra`. Production builds only ever use
+    // these real units — an empty value means "no ads on that platform", never
+    // a test-ad fallback (see src/services/ads.ts).
+    admob: {
+      bannerAndroid:
+        process.env.ADMOB_BANNER_ANDROID ?? 'ca-app-pub-6243163976423366/7621633435',
+      interstitialAndroid:
+        process.env.ADMOB_INTERSTITIAL_ANDROID ?? 'ca-app-pub-6243163976423366/2457475668',
+      bannerIos: process.env.ADMOB_BANNER_IOS || 'ca-app-pub-6243163976423366/6004258760',
+      interstitialIos:
+        process.env.ADMOB_INTERSTITIAL_IOS || 'ca-app-pub-6243163976423366/7931196918',
+    },
   },
   experiments: {
     typedRoutes: true,
