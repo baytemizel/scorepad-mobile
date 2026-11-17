@@ -3,6 +3,37 @@
 Notable changes per released version. Store-facing copy for each release lives
 in `store-assets/release-notes/`.
 
+## 1.1.0
+
+The screen stays on during a match, the score controls get a cleaner
+icon-first look, and release builds serve real ads instead of test ads.
+
+### Added
+
+- **The screen stays on while a match is open.** The score screen holds a
+  keep-awake lock on iOS and Android, so the phone no longer dims and locks
+  mid-match. It is released as soon as the score screen closes.
+
+### Changed
+
+- **Icon-first score controls.** Undo, Next Period and Finish rest as a single
+  large icon. Every few seconds the icon slides away and the label slides in,
+  holds briefly, then the icon returns. All buttons in a bar cycle together.
+  With "Reduce Motion" on, the labels stay visible and nothing animates.
+  Screen readers always announce the button name.
+- **"Next" is now "Next Period"** in all 15 languages (e.g. "Sonraki
+  Periyot").
+
+### Fixed
+
+- **Release builds showed AdMob test ads.** Ad unit IDs were read from
+  `process.env` at runtime, which Expo does not inline without the
+  `EXPO_PUBLIC_` prefix, so every build fell back to Google's test units. The
+  IDs now come through `app.config.ts` `extra.admob`, and the iOS AdMob App ID
+  is the real one. A release build never falls back to test ads: a missing or
+  sample unit disables that ad format, and a banner with no ad collapses
+  instead of leaving a gap.
+
 ## 1.0.6
 
 Sign in with Facebook, one account per email across every sign-in method, and
