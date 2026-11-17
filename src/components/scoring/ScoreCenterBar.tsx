@@ -8,6 +8,14 @@ import { useTranslation } from 'react-i18next';
 import { MatchState } from '@/types';
 import { getEngine, statsFitCenter } from '@/sports';
 import { haptic } from '@/services/feedback';
+import { CyclingIconLabel, useIconLabelCycle } from './CyclingIconLabel';
+
+/**
+ * Idle icon size and fixed content height. The column is narrow, so labels may
+ * wrap to two lines ("NEXT PERIOD"); the height fits that without resizing.
+ */
+const ICON_SIZE = 30;
+const CONTENT_HEIGHT = 36;
 
 interface ScoreCenterBarProps {
   state: MatchState;
@@ -18,12 +26,15 @@ interface ScoreCenterBarProps {
 
 /**
  * Vertical center bar between the two team panels on the landscape score
- * screen. Shows status (period/set/etc.) and exposes Undo + Finish.
+ * screen. Shows status (period/set/etc.) and exposes Next Period, Undo and
+ * Finish. Each button idles as a single large icon and periodically swaps it
+ * for its label (see CyclingIconLabel); all buttons cycle in step.
  */
 export function ScoreCenterBar({ state, onUndo, onFinish, onNextPeriod }: ScoreCenterBarProps) {
   const theme = useTheme();
   const { t } = useTranslation();
   const engine = getEngine(state.config.sport);
+  const cycle = useIconLabelCycle();
   const status = engine.getStatusLabel(state);
   const canUndo = state.events.length > 0 && !state.finished;
   // The "Next" button advances to the next period/set. It shows in every sport
@@ -116,6 +127,8 @@ export function ScoreCenterBar({ state, onUndo, onFinish, onNextPeriod }: ScoreC
 
       {showNextPeriod && (
         <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('score.nextPeriod')}
           onPress={() => {
             haptic('light');
             onNextPeriod();
@@ -130,21 +143,26 @@ export function ScoreCenterBar({ state, onUndo, onFinish, onNextPeriod }: ScoreC
             },
           ]}
         >
-          <MaterialCommunityIcons name="skip-next" size={20} color={theme.colors.textInverse} />
-          <Text
-            allowFontScaling={false}
-            style={{
-              color: theme.colors.textInverse,
-              fontSize: 10,
-              fontWeight: '800',
-            }}
-          >
-            {t('score.nextPeriod').toUpperCase()}
-          </Text>
+          <CyclingIconLabel
+            progress={cycle}
+            height={CONTENT_HEIGHT}
+            numberOfLines={2}
+            icon={
+              <MaterialCommunityIcons
+                name="skip-next"
+                size={ICON_SIZE}
+                color={theme.colors.textInverse}
+              />
+            }
+            label={t('score.nextPeriod').toUpperCase()}
+            labelStyle={{ color: theme.colors.textInverse, fontSize: 10, fontWeight: '800' }}
+          />
         </Pressable>
       )}
 
       <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('score.undo')}
         disabled={!canUndo}
         onPress={() => {
           haptic('light');
@@ -159,20 +177,23 @@ export function ScoreCenterBar({ state, onUndo, onFinish, onNextPeriod }: ScoreC
           },
         ]}
       >
-        <Text style={{ fontSize: 18 }}>↶</Text>
-        <Text
-          allowFontScaling={false}
-          style={{
-            color: theme.colors.text,
-            fontSize: 10,
-            fontWeight: '700',
-          }}
-        >
-          {t('score.undo').toUpperCase()}
-        </Text>
+        <CyclingIconLabel
+          progress={cycle}
+          height={CONTENT_HEIGHT}
+          numberOfLines={2}
+          icon={
+            <Text allowFontScaling={false} style={{ fontSize: 28, lineHeight: 32, color: theme.colors.text }}>
+              ↶
+            </Text>
+          }
+          label={t('score.undo').toUpperCase()}
+          labelStyle={{ color: theme.colors.text, fontSize: 10, fontWeight: '700' }}
+        />
       </Pressable>
 
       <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('score.finish')}
         onPress={() => {
           haptic('warning');
           onFinish();
@@ -185,17 +206,20 @@ export function ScoreCenterBar({ state, onUndo, onFinish, onNextPeriod }: ScoreC
           end={{ x: 1, y: 1 }}
           style={styles.finishGradient}
         >
-          <MaterialCommunityIcons name="whistle" size={20} color={theme.colors.textInverse} />
-          <Text
-            allowFontScaling={false}
-            style={{
-              color: theme.colors.textInverse,
-              fontSize: 10,
-              fontWeight: '700',
-            }}
-          >
-            {t('score.finish').toUpperCase()}
-          </Text>
+          <CyclingIconLabel
+            progress={cycle}
+            height={CONTENT_HEIGHT}
+            numberOfLines={2}
+            icon={
+              <MaterialCommunityIcons
+                name="whistle"
+                size={ICON_SIZE}
+                color={theme.colors.textInverse}
+              />
+            }
+            label={t('score.finish').toUpperCase()}
+            labelStyle={{ color: theme.colors.textInverse, fontSize: 10, fontWeight: '700' }}
+          />
         </LinearGradient>
       </Pressable>
     </View>
@@ -217,7 +241,6 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     alignItems: 'center',
     borderWidth: StyleSheet.hairlineWidth,
-    gap: 2,
   },
   finishButton: {
     width: 70,
@@ -228,7 +251,6 @@ const styles = StyleSheet.create({
   finishGradient: {
     paddingVertical: 8,
     alignItems: 'center',
-    gap: 2,
   },
 });
 

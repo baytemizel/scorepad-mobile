@@ -10,6 +10,11 @@ import { MatchState } from '@/types';
 import { getEngine, statsFitCenter } from '@/sports';
 import { haptic } from '@/services/feedback';
 import { useBottomButtonGap } from '@/hooks/useBottomButtonGap';
+import { CyclingIconLabel, useIconLabelCycle } from './CyclingIconLabel';
+
+/** Idle icon size and the fixed content height that keeps buttons steady. */
+const ICON_SIZE = 28;
+const CONTENT_HEIGHT = 28;
 
 interface PortraitControlBarProps {
   state: MatchState;
@@ -24,6 +29,9 @@ interface PortraitControlBarProps {
  * "home – away" center stat plus Undo / Next / Finish. No white buttons:
  * Undo uses a neutral surface tone, Next a light primary tint, Finish its
  * semantic danger gradient.
+ *
+ * Each button idles as a single large icon and periodically swaps it for its
+ * label (see CyclingIconLabel); all buttons cycle in step.
  *
  * Owns the bottom safe-area inset (the score screen leaves that edge to us in
  * portrait), so the row clears an Android navigation bar or an iOS home
@@ -40,6 +48,7 @@ export function PortraitControlBar({
   const insets = useSafeAreaInsets();
   const bottomGap = useBottomButtonGap();
   const engine = getEngine(state.config.sport);
+  const cycle = useIconLabelCycle();
 
   const canUndo = state.events.length > 0 && !state.finished;
   const totalPeriods = engine.periodCount?.(state) ?? state.config.periodCount ?? 1;
@@ -71,6 +80,8 @@ export function PortraitControlBar({
       )}
 
       <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('score.undo')}
         disabled={!canUndo}
         onPress={() => {
           haptic('light');
@@ -85,19 +96,23 @@ export function PortraitControlBar({
           },
         ]}
       >
-        <Text style={{ fontSize: 18 }}>↶</Text>
-        <Text
-          allowFontScaling={false}
-          adjustsFontSizeToFit
-          numberOfLines={1}
-          style={{ color: theme.colors.text, fontSize: 11, fontWeight: '700' }}
-        >
-          {t('score.undo').toUpperCase()}
-        </Text>
+        <CyclingIconLabel
+          progress={cycle}
+          height={CONTENT_HEIGHT}
+          icon={
+            <Text allowFontScaling={false} style={{ fontSize: 26, lineHeight: 30, color: theme.colors.text }}>
+              ↶
+            </Text>
+          }
+          label={t('score.undo').toUpperCase()}
+          labelStyle={{ color: theme.colors.text, fontSize: 11, fontWeight: '700' }}
+        />
       </Pressable>
 
       {showNextPeriod && (
         <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('score.nextPeriod')}
           onPress={() => {
             haptic('light');
             onNextPeriod();
@@ -111,19 +126,25 @@ export function PortraitControlBar({
             },
           ]}
         >
-          <MaterialCommunityIcons name="skip-next" size={20} color={theme.colors.textInverse} />
-          <Text
-            allowFontScaling={false}
-            adjustsFontSizeToFit
-            numberOfLines={1}
-            style={{ color: theme.colors.textInverse, fontSize: 11, fontWeight: '800' }}
-          >
-            {t('score.nextPeriod').toUpperCase()}
-          </Text>
+          <CyclingIconLabel
+            progress={cycle}
+            height={CONTENT_HEIGHT}
+            icon={
+              <MaterialCommunityIcons
+                name="skip-next"
+                size={ICON_SIZE}
+                color={theme.colors.textInverse}
+              />
+            }
+            label={t('score.nextPeriod').toUpperCase()}
+            labelStyle={{ color: theme.colors.textInverse, fontSize: 11, fontWeight: '800' }}
+          />
         </Pressable>
       )}
 
       <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('score.finish')}
         onPress={() => {
           haptic('warning');
           onFinish();
@@ -136,15 +157,19 @@ export function PortraitControlBar({
           end={{ x: 1, y: 1 }}
           style={styles.finishGradient}
         >
-          <MaterialCommunityIcons name="whistle" size={20} color={theme.colors.textInverse} />
-          <Text
-            allowFontScaling={false}
-            adjustsFontSizeToFit
-            numberOfLines={1}
-            style={{ color: theme.colors.textInverse, fontSize: 11, fontWeight: '800' }}
-          >
-            {t('score.finish').toUpperCase()}
-          </Text>
+          <CyclingIconLabel
+            progress={cycle}
+            height={CONTENT_HEIGHT}
+            icon={
+              <MaterialCommunityIcons
+                name="whistle"
+                size={ICON_SIZE}
+                color={theme.colors.textInverse}
+              />
+            }
+            label={t('score.finish').toUpperCase()}
+            labelStyle={{ color: theme.colors.textInverse, fontSize: 11, fontWeight: '800' }}
+          />
         </LinearGradient>
       </Pressable>
     </View>
@@ -168,8 +193,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    gap: 6,
-    paddingVertical: 12,
+    paddingVertical: 8,
+    paddingHorizontal: 4,
     borderRadius: 12,
     borderWidth: StyleSheet.hairlineWidth,
   },
@@ -182,8 +207,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    gap: 6,
-    paddingVertical: 12,
+    paddingVertical: 8,
+    paddingHorizontal: 4,
   },
 });
 
