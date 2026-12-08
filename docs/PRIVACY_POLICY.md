@@ -50,7 +50,7 @@ ScorePad is not directed at children under 13. We do not knowingly collect data 
 ## 8. Data retention & removal
 
 - **Local data**: removed automatically when you uninstall the app.
-- **Cloud data**: retained while your account exists. You can delete your account and all associated cloud data at any time in the app under **Settings → Delete account**; the deletion is immediate. If you can't access the app, email **support@scorepad.best** and we will delete within 30 days.
+- **Cloud data**: retained while your account exists. You can delete your account and all associated cloud data at any time in the app under **Settings → Delete account**; the deletion is immediate. If you can't access the app, email **support@odit-teknoloji.com** and we will delete within 30 days.
 - **Analytics**: aggregated, retained per Firebase Analytics defaults (14 months).
 
 ## 9. Your rights (GDPR / CCPA / similar)
@@ -63,7 +63,7 @@ Depending on your jurisdiction you have the right to:
 - Export your data
 - Object to processing
 
-Email **support@scorepad.best** to exercise any of these rights.
+Email **support@odit-teknoloji.com** to exercise any of these rights.
 
 ## 10. Changes
 
@@ -72,4 +72,4 @@ We may update this policy. Material changes will be highlighted in-app the next 
 ## 11. Contact
 
 ScorePad Support
-support@scorepad.best
+support@odit-teknoloji.com

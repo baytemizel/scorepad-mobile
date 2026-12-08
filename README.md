@@ -152,4 +152,4 @@ Proprietary. All rights reserved.
 
 ## Support
 
-Email: support@scorepad.best
+Email: support@odit-teknoloji.com

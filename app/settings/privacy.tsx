@@ -29,10 +29,10 @@ Premium is a one-time purchase processed by Apple App Store or Google Play Store
 ScorePad is not directed at children under 13.
 
 8. DATA REMOVAL
-You can delete your account and all associated cloud data at any time in Settings → Delete account. If you can't access the app, email support@scorepad.best. Local data is removed when you uninstall the app.
+You can delete your account and all associated cloud data at any time in Settings → Delete account. If you can't access the app, email support@odit-teknoloji.com. Local data is removed when you uninstall the app.
 
 9. CONTACT
-Questions? Email support@scorepad.best.
+Questions? Email support@odit-teknoloji.com.
 
 Last updated: 2026`;
 
