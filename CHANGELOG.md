@@ -3,6 +3,16 @@
 Notable changes per released version. Store-facing copy for each release lives
 in `store-assets/release-notes/`.
 
+## 1.1.1
+
+A new support address.
+
+### Changed
+
+- **Support email is now support@odit-teknoloji.com.** The Contact button in
+  Settings, the in-app Privacy Policy and Terms screens, and the published
+  policy documents all point to the new address.
+
 ## 1.1.0
 
 The screen stays on during a match, the score controls get a cleaner
